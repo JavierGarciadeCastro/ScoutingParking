@@ -7,9 +7,9 @@ import re
 from collections import Counter
 
 #filenames = ["output_ctau-1-mA-2p00-mpi-10.root"]
-#filenames = ["output_ctau-10-mA-2p00-mpi-10.root"]
+filenames = ["output_ctau-10-mA-2p00-mpi-10.root", "output_ctau-100-mA-2p00-mpi-10.root"]
 #filenames = ["output_ctau-100-mA-2p00-mpi-10.root"]
-filenames = ["output_ctau-1-mA-2p00-mpi-10.root", "output_ctau-10-mA-2p00-mpi-10.root", "output_ctau-100-mA-2p00-mpi-10.root"]
+#filenames = ["output_ctau-1-mA-2p00-mpi-10.root", "output_ctau-10-mA-2p00-mpi-10.root", "output_ctau-100-mA-2p00-mpi-10.root"]
 #filenames = ["output_test.root"]
 for filename in filenames:
   file = uproot.open(filename)
@@ -26,6 +26,8 @@ for filename in filenames:
   else:
       title = "Unknown Model Parameters"
       ctau = 'test'
+      mA = 'test'
+      mpi = 'test'
   
   print(title)
   
@@ -115,20 +117,20 @@ for filename in filenames:
   
   
   #Scouting vertex variables
-  sct_PV_x = tree["sct_PV_x"].array()
-  sct_PV_y = tree["sct_PV_y"].array()
-  sct_PV_z = tree["sct_PV_z"].array()
-  sct_SV_x = tree["sct_SV_x"].array()
-  sct_SV_y = tree["sct_SV_y"].array()
-  sct_SV_z = tree["sct_SV_z"].array()
-  sct_SV_xe = tree["sct_SV_xe"].array()
-  sct_SV_ye = tree["sct_SV_ye"].array()
-  sct_SV_ze = tree["sct_SV_ze"].array()
-  sct_SV_chi2 = tree["sct_SV_chi2"].array()
-  sct_SV_prob = tree["sct_SV_prob"].array()
-  sct_SV_chi2Ndof = tree["sct_SV_chi2Ndof"].array()
-  sct_SV_lxy = tree["sct_SV_lxy"].array()
-  sct_SV_l3d = tree["sct_SV_l3d"].array()
+  #sct_PV_x = tree["sct_PV_x"].array()
+  #sct_PV_y = tree["sct_PV_y"].array()
+  #sct_PV_z = tree["sct_PV_z"].array()
+  #sct_SV_x = tree["sct_SV_x"].array()
+  #sct_SV_y = tree["sct_SV_y"].array()
+  #sct_SV_z = tree["sct_SV_z"].array()
+  #sct_SV_xe = tree["sct_SV_xe"].array()
+  #sct_SV_ye = tree["sct_SV_ye"].array()
+  #sct_SV_ze = tree["sct_SV_ze"].array()
+  #sct_SV_chi2 = tree["sct_SV_chi2"].array()
+  #sct_SV_prob = tree["sct_SV_prob"].array()
+  #sct_SV_chi2Ndof = tree["sct_SV_chi2Ndof"].array()
+  #sct_SV_lxy = tree["sct_SV_lxy"].array()
+  #sct_SV_l3d = tree["sct_SV_l3d"].array()
 
   
   #Scouting muon variables:
@@ -141,18 +143,20 @@ for filename in filenames:
   sct_Muon_pt_Vtx = tree["sct_Muon_pt_Vtx"].array()
   sct_Muon_eta_Vtx = tree["sct_Muon_eta_Vtx"].array()
   sct_Muon_phi_Vtx = tree["sct_Muon_phi_Vtx"].array()
-  nsct_mu_Vtx = tree["nsct_muons_Vtx"].array()
-  sct_Muon_vtxIdx_Vtx = tree["sct_Muon_vtxIdx_Vtx"].array()
+  #nsct_mu_Vtx = tree["nsct_muons_Vtx"].array()
+  #sct_Muon_vtxIdx_Vtx = tree["sct_Muon_vtxIdx_Vtx"].array()
   
   ##PAT variables:
   PAT_Muon_pt = tree["PAT_Muon_pt"].array()
   PAT_Muon_eta = tree["PAT_Muon_eta"].array()
   PAT_Muon_phi = tree["PAT_Muon_phi"].array()
-  nPAT_mu = tree["nPAT_muons"].array()
-  PAT_pair_index = tree["PAT_pair_index"].array()
-  PAT_lxy = tree["PAT_lxy"].array()
-  PAT_vx = tree["PAT_vx"].array()
-  PAT_vy = tree["PAT_vy"].array()
+  PAT_Muon_isGlobal = tree["PAT_Muon_isGlobal"].array()
+  PAT_Muon_isTracker = tree["PAT_Muon_isTracker"].array()
+  #nPAT_mu = tree["nPAT_muons"].array()
+  #PAT_pair_index = tree["PAT_pair_index"].array()
+  #PAT_lxy = tree["PAT_lxy"].array()
+  #PAT_vx = tree["PAT_vx"].array()
+  #PAT_vy = tree["PAT_vy"].array()
 
   ##GEN variables:
   Gen_pt = tree["Gen_pt"].array()
@@ -170,63 +174,15 @@ for filename in filenames:
   #Gen_motherPdgId = tree["Gen_motherPdgId"].array()
   #Gen_ct = tree["Gen_ct"].array() 
   ngenMuons = tree["Number_GenMuons"].array()
-  
-  #For debugging purposes
-  is_PAT_match = []
-  matched_indices_Pat = []
-  is_NoVtx_match = []
-  matched_indices_NoVtx = []
 
-  is_Vtx_match = []
-  matched_indices_Vtx = []
-  '''  
-  dr_threshold = 0.1
 
-  for i in range(50):
-
-      event_PAT_match = [False] * len(PAT_Muon_pt[i])
-      event_matches_Pat = {}
-
-      event_NoVtx_match = [False] * len(sct_Muon_pt_NoVtx[i])
-      event_matches_NoVtx = []
-
-      event_Vtx_match = [False] * len(sct_Muon_pt_Vtx[i])
-      event_matches_Vtx = []
-      print(Gen_lxy[i])
-      print(Gen_pt[i])
-      print(PAT_Muon_pt[i])
-      for j in range(len(Gen_pt[i])):
-        for k in range(len(PAT_Muon_pt[i])):
-          deta_Pat = PAT_Muon_eta[i][k] - Gen_eta[i][j]
-          dphi_Pat = PAT_Muon_phi[i][k] - Gen_phi[i][j]
-          if dphi_Pat > np.pi:
-              dphi_Pat = 2*np.pi - dphi_Pat
-          elif dphi_Pat < -np.pi:
-              dphi_Pat += 2*np.pi
-          dr_Pat = np.sqrt(deta_Pat**2 + dphi_Pat**2)
-          if dr_Pat < dr_threshold:
-            event_PAT_match[k] = True
-            if j not in event_matches_Pat:
-                event_matches_Pat[j] = []
-            event_matches_Pat[j].append(k)
-      print(event_matches_Pat)
-      #print(len(Gen_pt[i]))
-      #print(Gen_pt[i])
-      #print(len(PAT_Muon_pt[i]))
-      #print(PAT_Muon_pt[i])
-      is_PAT_match.append(event_PAT_match)
-      matched_indices_Pat.append(event_matches_Pat)
-  print(matched_indices_Pat)
-  '''
   Draw_plots = True
 
   if Draw_plots:
-    print('Plotting')
-
-    info_text = f"$m_A$ = {mA} GeV\n$m_{{\pi}}$ = {mpi} GeV\n$c\\tau$ = {ctau} mm"
-    #info_text = ""
-
-    pt_bins = np.arange(0, 60 + 1, 1)
+    print('Filling histograms...')
+    pt_thresh = 3
+    info_text = f"$m_A$ = {mA} GeV\n$m_{{\pi}}$ = {mpi} GeV\n$c\\tau$ = {ctau} mm\npt threshold = {pt_thresh} GeV"
+    
     nevents = len(Gen_eta)
     
     ################################
@@ -247,16 +203,32 @@ for filename in filenames:
     subleading_trigger_NoVtx_pt = []
     subleading_trigger_Vtx_pt = []
 
-    is_PAT_match = []
-    matched_indices_Pat = []
+    selected_gen_eta = []
+    selected_Pat_eta = []
+    selected_sct_eta_NoVtx = []
+    selected_sct_eta_Vtx = []
 
-    is_NoVtx_match = []
-    matched_indices_NoVtx = []
+    selected_gen_phi = []
+    selected_Pat_phi = []
+    selected_sct_phi_NoVtx = []
+    selected_sct_phi_Vtx = []
 
-    is_Vtx_match = []
-    matched_indices_Vtx = []
+    selected_Gen_lxy = []
+    selected_lxy_Pat = []
+    selected_lxy_NoVtx = []
+    selected_lxy_Vtx = []
 
-    dr_threshold = 0.3
+    selected_trigger_lxy_NoVtx = []
+    selected_trigger_lxy_Vtx = []
+    selected_trigger_lxy_Pat = []
+
+    selected_trigger_SingleMu_lxy_NoVtx = []
+    selected_trigger_SingleMu_lxy_Vtx = []
+    selected_trigger_SingleMu_lxy_Pat = []
+
+    selected_trigger_lxy_Gen = []
+
+    dr_threshold = 0.1
 
     for i in range(nevents):
       sorted_gen_pts = sorted(Gen_pt[i], reverse=True)
@@ -272,17 +244,20 @@ for filename in filenames:
       event_matches_Vtx = {}
 
       for j in range(len(Gen_pt[i])):
+        if abs(Gen_eta[i][j]) > 2.4:
+            continue
         for k in range(len(PAT_Muon_pt[i])):
-          deta_Pat = PAT_Muon_eta[i][k] - Gen_eta[i][j]
-          dphi_Pat = PAT_Muon_phi[i][k] - Gen_phi[i][j]
-          dphi_Pat = (dphi_Pat + np.pi) % (2 * np.pi) - np.pi
+          if PAT_Muon_isGlobal[i][k] or PAT_Muon_isTracker[i][k]:
+            deta_Pat = PAT_Muon_eta[i][k] - Gen_eta[i][j]
+            dphi_Pat = PAT_Muon_phi[i][k] - Gen_phi[i][j]
+            dphi_Pat = (dphi_Pat + np.pi) % (2 * np.pi) - np.pi
 
-          dr_Pat = np.sqrt(deta_Pat**2 + dphi_Pat**2)
-          if dr_Pat < dr_threshold:
-            event_PAT_match[k] = True
-            if j not in event_matches_Pat:
-                event_matches_Pat[j] = []
-            event_matches_Pat[j].append(k)
+            dr_Pat = np.sqrt(deta_Pat**2 + dphi_Pat**2)
+            if dr_Pat < dr_threshold:
+              event_PAT_match[k] = True
+              if j not in event_matches_Pat:
+                  event_matches_Pat[j] = []
+              event_matches_Pat[j].append(k)
             
 
 
@@ -307,46 +282,128 @@ for filename in filenames:
             if j not in event_matches_Vtx:
                 event_matches_Vtx[j] = []
             event_matches_Vtx[j].append(k)
-            
-      is_PAT_match.append(event_PAT_match)
-      matched_indices_Pat.append(event_matches_Pat)
 
-      is_NoVtx_match.append(event_NoVtx_match)
-      matched_indices_NoVtx.append(event_matches_NoVtx)
-
-      is_Vtx_match.append(event_Vtx_match)
-      matched_indices_Vtx.append(event_matches_Vtx)
+      ################################
+      ####### Pt distributions ######
+      ################################
       
-      ''' 
-      matched_pat_pts = [pt for j, pt in enumerate(PAT_Muon_pt[i]) if is_PAT_match[i][j]]
+      matched_pat_pts = [pt for j, pt in enumerate(PAT_Muon_pt[i]) if event_PAT_match[j]]
+
       if len(matched_pat_pts) >= 2:
         subleading_Pat_pt.append(sorted_gen_pts[1])
         if pass_L1_doubleMu[i] and pass_DoubleMu_Parking[i]:
           subleading_trigger_Pat_pt.append(sorted_gen_pts[1])
 
-      matched_NoVtx_pts = [pt for j, pt in enumerate(sct_Muon_pt_NoVtx[i]) if is_NoVtx_match[i][j]]
+      matched_NoVtx_pts = [pt for j, pt in enumerate(sct_Muon_pt_NoVtx[i]) if event_NoVtx_match[j]]
       if len(matched_NoVtx_pts) >= 2:
         subleading_NoVtx_pt.append(sorted_gen_pts[1])
         if pass_L1_doubleMu[i] and pass_DoubleMu_Scouting[i]:
           subleading_trigger_NoVtx_pt.append(sorted_gen_pts[1])
 
-      matched_Vtx_pts = [pt for j, pt in enumerate(sct_Muon_pt_Vtx[i]) if is_Vtx_match[i][j]]
+      matched_Vtx_pts = [pt for j, pt in enumerate(sct_Muon_pt_Vtx[i]) if event_Vtx_match[j]]
       if len(matched_Vtx_pts) >= 2:
         subleading_Vtx_pt.append(sorted_gen_pts[1])
         if pass_L1_doubleMu[i] and pass_DoubleMu_Scouting[i]:
           subleading_trigger_Vtx_pt.append(sorted_gen_pts[1])
 
       for j in range(len(Gen_pt[i])):
-        selected_gen_pt.append(Gen_pt[i][j])
+        if abs(Gen_eta[i][j]) < 2.4:
+          selected_gen_pt.append(Gen_pt[i][j])
 
-      for (gen_idx, pat_idx) in matched_indices_Pat[i]:
+      for (gen_idx, pat_idx) in event_matches_Pat.items():
         selected_Pat_pt.append(Gen_pt[i][gen_idx])
 
-      for (gen_idx, pat_idx) in matched_indices_NoVtx[i]:
+      for (gen_idx, pat_idx) in event_matches_NoVtx.items():
         selected_sct_pt_NoVtx.append(Gen_pt[i][gen_idx])
 
-      for (gen_idx, pat_idx) in matched_indices_Vtx[i]:
+      for (gen_idx, pat_idx) in event_matches_Vtx.items():
           selected_sct_pt_Vtx.append(Gen_pt[i][gen_idx])
+
+      ################################
+      ####### eta distributions ######
+      ################################
+
+      for j in range(len(Gen_eta[i])):
+          if abs(Gen_eta[i][j]) < 2.4:
+            selected_gen_eta.append(Gen_eta[i][j])
+      for gen_idx, pat_idxs in event_matches_Pat.items():
+          selected_Pat_eta.append(Gen_eta[i][gen_idx])
+      for gen_idx, novtx_idxs in event_matches_NoVtx.items():
+          selected_sct_eta_NoVtx.append(Gen_eta[i][gen_idx])
+      for gen_idx, vtx_idxs in event_matches_Vtx.items():
+          selected_sct_eta_Vtx.append(Gen_eta[i][gen_idx])
+
+      ################################
+      ####### phi distributions ######
+      ################################
+
+      for j in range(len(Gen_phi[i])):
+          if abs(Gen_eta[i][j]) < 2.4:
+            selected_gen_phi.append(Gen_phi[i][j])
+
+      for gen_idx, pat_idxs in event_matches_Pat.items():
+          selected_Pat_phi.append(Gen_phi[i][gen_idx])
+
+      for gen_idx, novtx_idxs in event_matches_NoVtx.items():
+          selected_sct_phi_NoVtx.append(Gen_phi[i][gen_idx])
+
+      for gen_idx, vtx_idxs in event_matches_Vtx.items():
+          selected_sct_phi_Vtx.append(Gen_phi[i][gen_idx])
+
+      ################################
+      ####### Lxy distributions ######
+      ################################
+
+      gen_selected = []
+      Pat_selected = []
+      NoVtx_selected = []
+      Vtx_selected = []
+      for j1 in range(len(Gen_lxy[i])):
+        if Gen_pt[i][j1]>pt_thresh:
+          if abs(Gen_eta[i][j]) < 2.4:  
+            gen_selected.append(Gen_lxy[i][j1])
+            selected_Gen_lxy.append(Gen_lxy[i][j1])
+          
+          if j1 in event_matches_Pat:
+            selected_lxy_Pat.append(Gen_lxy[i][j1])
+            Pat_selected.append(Gen_lxy[i][j1])
+          if j1 in event_matches_NoVtx:
+            selected_lxy_NoVtx.append(Gen_lxy[i][j1])
+            NoVtx_selected.append(Gen_lxy[i][j1])
+          if j1 in event_matches_Vtx:
+            selected_lxy_Vtx.append(Gen_lxy[i][j1])
+            Vtx_selected.append(Gen_lxy[i][j1])
+      if gen_selected:
+        selected_trigger_lxy_Gen.append(min(gen_selected))
+        if pass_DoubleMu_Scouting[i]:
+          if NoVtx_selected:
+            selected_trigger_lxy_NoVtx.append(min(NoVtx_selected))
+          if Vtx_selected:
+            selected_trigger_lxy_Vtx.append(min(Vtx_selected))
+        if pass_DoubleMu_Parking[i]:
+          if Pat_selected:
+            selected_trigger_lxy_Pat.append(min(Pat_selected))
+        if pass_SingleMu_Scouting[i]:
+          if NoVtx_selected:
+              selected_trigger_SingleMu_lxy_NoVtx.append(min(NoVtx_selected))
+          if Vtx_selected:
+              selected_trigger_SingleMu_lxy_Vtx.append(min(Vtx_selected))
+        if pass_SingleMu_Parking[i]:
+          if Pat_selected:
+              selected_trigger_SingleMu_lxy_Pat.append(min(Pat_selected))
+
+    
+    ################################
+    ########### PLOTTING ###########
+    ################################
+
+    print('Plotting...')
+    
+    ################################
+    ####### pt distibutions ########
+    ################################
+
+    pt_bins = np.arange(0, 60 + 1, 1)
 
     plt.hist(selected_gen_pt, bins=pt_bins, histtype='step', label="Gen pT (≥2 muons)")
     plt.hist(selected_Pat_pt, bins=pt_bins, histtype='step', label="PAT Muon pT")
@@ -358,7 +415,7 @@ for filename in filenames:
     plt.legend()
     plt.text(0.75, 0.5, info_text, transform=plt.gca().transAxes, fontsize=10, verticalalignment='center', bbox=dict(boxstyle="round", facecolor="white", alpha=0.7))
     plt.show()
-    plt.savefig(f"pt_hist_ctau_{ctau}.png")
+    plt.savefig(f"plots_etaCut/pt_hist_ctau_{ctau}.png")
     plt.clf()
 
     ################################
@@ -378,7 +435,7 @@ for filename in filenames:
     plt.legend()
     plt.text(0.75, 0.4, info_text, transform=plt.gca().transAxes, fontsize=10, verticalalignment='center', bbox=dict(boxstyle="round", facecolor="white", alpha=0.7))
     plt.show()
-    plt.savefig(f"pt_hist_triggers_ctau_{ctau}.png")
+    plt.savefig(f"plots_etaCut/pt_hist_triggers_ctau_{ctau}.png")
     plt.clf()
 
     ################################
@@ -404,7 +461,7 @@ for filename in filenames:
     plt.ylim(0, 1.1)
     plt.grid(True)
     plt.legend()
-    plt.savefig(f"pt_efficiency_ctau_{ctau}.png")
+    plt.savefig(f"plots_etaCut/pt_efficiency_ctau_{ctau}.png")
     plt.clf()
 
     ################################
@@ -443,74 +500,51 @@ for filename in filenames:
     plt.ylim(0, 1.1)
     plt.grid(True)
     plt.legend()
-    plt.savefig(f"pt_trigger_efficiency_ctau_{ctau}.png")
+    plt.savefig(f"plots_etaCut/pt_trigger_efficiency_ctau_{ctau}.png")
     plt.clf()
-    '''
+    
 
+    ################################
+    ####### eta distributions ######
+    ################################
+
+    eta_bins = np.linspace(-3, 3, 60)
+    plt.hist(selected_gen_eta, bins=eta_bins, histtype='step', label="Gen η (≥2 muons)")
+    plt.hist(selected_Pat_eta, bins=eta_bins, histtype='step', label="PAT Muon η")
+    plt.hist(selected_sct_eta_NoVtx, bins=eta_bins, histtype='step', label="SCT Muon η NoVtx")
+    plt.hist(selected_sct_eta_Vtx, bins=eta_bins, histtype='step', label="SCT Muon η Vtx")
+
+    plt.xlabel("Muon η")
+    plt.ylabel("Entries")
+    plt.legend()
+    plt.text(0.75, 0.5, info_text, transform=plt.gca().transAxes,
+             fontsize=10, verticalalignment='center',
+             bbox=dict(boxstyle="round", facecolor="white", alpha=0.7))
+    plt.savefig(f"plots_etaCut/eta_hist_ctau_{ctau}.png")
+    plt.clf()
+
+
+    ################################
+    ####### phi distributions ######
+    ################################
+
+    phi_bins = np.linspace(-np.pi, np.pi, 64)
+    plt.hist(selected_gen_phi, bins=phi_bins, histtype='step', label="Gen φ (≥2 muons)")
+    plt.hist(selected_Pat_phi, bins=phi_bins, histtype='step', label="PAT Muon φ")
+    plt.hist(selected_sct_phi_NoVtx, bins=phi_bins, histtype='step', label="SCT Muon φ NoVtx")
+    plt.hist(selected_sct_phi_Vtx, bins=phi_bins, histtype='step', label="SCT Muon φ Vtx")
+
+    plt.xlabel("Muon φ [rad]")
+    plt.ylabel("Entries")
+    plt.legend()
+    plt.text(0.75, 0.5, info_text, transform=plt.gca().transAxes, fontsize=10, verticalalignment='center', bbox=dict(boxstyle="round", facecolor="white", alpha=0.7))
+    plt.savefig(f"plots_etaCut/phi_hist_ctau_{ctau}.png")
+    plt.clf()
+
+    
     ################################
     ###### lxy distributions #######
     ################################
-    selected_lxy_NoVtx = []
-    selected_lxy_Vtx = []
-    selected_lxy_Pat = []
-    selected_Gen_lxy = []
-
-    selected_trigger_lxy_NoVtx = []
-    selected_trigger_lxy_Vtx = []
-    selected_trigger_lxy_Pat = []
-
-    selected_trigger_SingleMu_lxy_NoVtx = []
-    selected_trigger_SingleMu_lxy_Vtx = []
-    selected_trigger_SingleMu_lxy_Pat = []
-
-    selected_trigger_lxy_Gen = []
-
-
-    for i in range(nevents):
-      gen_selected = []
-      for j in range(len(Gen_lxy[i])):
-        #if Gen_lxy[i][j] not in gen_selected:
-          gen_selected.append(Gen_lxy[i][j])
-          selected_Gen_lxy.append(Gen_lxy[i][j])
-      selected_trigger_lxy_Gen.append(min(gen_selected))
-
-      gen_to_pat_match = matched_indices_Pat[i] if isinstance(matched_indices_Pat[i], dict) else {}
-      gen_to_NoVtx_match = matched_indices_NoVtx[i] if isinstance(matched_indices_NoVtx[i], dict) else {}
-      gen_to_Vtx_match = matched_indices_Vtx[i] if isinstance(matched_indices_Vtx[i], dict) else {}
-
-      Pat_selected = []
-      NoVtx_selected = []
-      Vtx_selected = []
-      for j1 in range(len(Gen_lxy[i])):
-        if j1 in gen_to_pat_match:
-          selected_lxy_Pat.append(Gen_lxy[i][j1])
-          Pat_selected.append(Gen_lxy[i][j1])
-        if j1 in gen_to_NoVtx_match:
-          selected_lxy_NoVtx.append(Gen_lxy[i][j1])
-          NoVtx_selected.append(Gen_lxy[i][j1])
-        if j1 in gen_to_Vtx_match:
-          selected_lxy_Vtx.append(Gen_lxy[i][j1])
-          Vtx_selected.append(Gen_lxy[i][j1])
-      if pass_DoubleMu_Scouting[i]:
-        if NoVtx_selected:
-          selected_trigger_lxy_NoVtx.append(min(NoVtx_selected))
-        if Vtx_selected:
-          selected_trigger_lxy_Vtx.append(min(Vtx_selected))
-      if pass_DoubleMu_Parking[i]:
-        if Pat_selected:
-          selected_trigger_lxy_Pat.append(min(Pat_selected))
-      if pass_SingleMu_Scouting[i]:
-        if NoVtx_selected:
-            selected_trigger_SingleMu_lxy_NoVtx.append(min(NoVtx_selected))
-        if Vtx_selected:
-            selected_trigger_SingleMu_lxy_Vtx.append(min(Vtx_selected))
-      if pass_SingleMu_Parking[i]:
-        if Pat_selected:
-            selected_trigger_SingleMu_lxy_Pat.append(min(Pat_selected))
-
-
-
-
 
 
     lxy_bins = np.linspace(0, 70, 101)
@@ -524,7 +558,7 @@ for filename in filenames:
     plt.legend()
     plt.text(0.75, 0.5, info_text, transform=plt.gca().transAxes, fontsize=10, verticalalignment='center', bbox=dict(boxstyle="round", facecolor="white", alpha=0.7))
     plt.grid(True)
-    plt.savefig(f"lxy_hist_ctau_{ctau}.png")
+    plt.savefig(f"plots_etaCut/lxy_hist_ctau_{ctau}_pt_{pt_thresh}GeV.png")
     plt.clf()
     
 
@@ -551,9 +585,10 @@ for filename in filenames:
     plt.xlabel("Lxy [cm]")
     plt.ylabel("Efficiency")
     plt.ylim(0, 1.1)
+    plt.text(0.75, 0.5, info_text, transform=plt.gca().transAxes, fontsize=10, verticalalignment='center', bbox=dict(boxstyle="round", facecolor="white", alpha=0.7))
     plt.grid(True)
     plt.legend()
-    plt.savefig(f"lxy_efficiency_ctau_{ctau}.png")
+    plt.savefig(f"plots_etaCut/lxy_efficiency_ctau_{ctau}_pt_{pt_thresh}GeV.png")
     plt.clf()
 
     ################################
@@ -573,13 +608,13 @@ for filename in filenames:
     plt.legend()
     plt.text(0.75, 0.5, info_text, transform=plt.gca().transAxes, fontsize=10, verticalalignment='center', bbox=dict(boxstyle="round", facecolor="white", alpha=0.7))
     plt.grid(True)
-    plt.savefig(f"lxy_trigger_hist_ctau_{ctau}.png")
+    plt.savefig(f"plots_etaCut/lxy_trigger_hist_ctau_{ctau}_pt_{pt_thresh}GeV.png")
     plt.clf()
     
 
-    ################################
-    ###### lxy trigger efficiencies ########
-    ################################
+    #################################
+    #### lxy trigger efficiencies ###
+    #################################
 
     gen_trigger_lxy_counts, _ = np.histogram(selected_trigger_lxy_Gen, bins=lxy_bins)
     NoVtx_trigger_lxy_counts, _ = np.histogram(selected_trigger_lxy_NoVtx, bins=lxy_bins)
@@ -611,8 +646,9 @@ for filename in filenames:
     plt.xlabel("Lxy [cm]")
     plt.ylabel("Efficiency")
     plt.ylim(0, 1.1)
+    plt.text(0.75, 0.5, info_text, transform=plt.gca().transAxes, fontsize=10, verticalalignment='center', bbox=dict(boxstyle="round", facecolor="white", alpha=0.7))
     plt.grid(True)
     plt.legend()
-    plt.savefig(f"lxy_trigger_efficiency_ctau_{ctau}.png")
+    plt.savefig(f"plots_etaCut/lxy_trigger_efficiency_ctau_{ctau}_pt_{pt_thresh}GeV.png")
     plt.clf()
     

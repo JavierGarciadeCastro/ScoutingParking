@@ -115,8 +115,9 @@ class SctParLooper : public edm::one::EDAnalyzer<> {
     std::vector<std::vector<int>> sct_mu_vtxIdx_Vtx;
 
     //PAT muon variables
-    std::vector<float> PAT_Muon_pt, PAT_Muon_phi, PAT_Muon_eta, PAT_vx, PAT_vy, PAT_lxy, PAT_invMass; 
-    std::vector<int> PAT_pair_index, nPAT_muons;
+    std::vector<float> PAT_Muon_pt, PAT_Muon_phi, PAT_Muon_eta;
+    std::vector<int> nPAT_muons;
+    std::vector<bool> PAT_Muon_isGlobalMuon, PAT_Muon_isTrackerMuon;
 
     //GEN particle variables
     std::vector<float> gen_pt, gen_eta, gen_phi, gen_m;
@@ -226,14 +227,17 @@ void SctParLooper::analyze(const edm::Event& iEvent, const edm::EventSetup& iSet
       motherPdgId = GenPart[motherIdx].pdgId();
     }
     
-    if (abs(genpart.pdgId())==13 && genpart.status() == 1) {
+    //if (abs(genpart.pdgId())==13 && genpart.status() == 1) {
+    if (abs(genpart.pdgId())==13){
       if (abs(motherPdgId)==9900015 ) {   
         ++nMuonDaughters;
       }
     }
   }
-  if (nMuonDaughters < 2) return;
-  //If the event has 2 muons coming from A', do the whole implementation (if not, return)
+  if (nMuonDaughters < 2 || (nMuonDaughters % 2 == 1)) {
+    return;
+  }
+  //If the event has even number of muons coming from A', do the whole implementation (if not, return)
   nGenMuons.push_back(nMuonDaughters);
 
   for (unsigned int iGen = 0; iGen < nGenParts; ++iGen) {
@@ -250,7 +254,8 @@ void SctParLooper::analyze(const edm::Event& iEvent, const edm::EventSetup& iSet
       motherPdgId = GenPart[motherIdx].pdgId();
     }
     
-    if (abs(genpart.pdgId())==13 && genpart.status() == 1) {
+    //if (abs(genpart.pdgId())==13 && genpart.status() == 1) {
+    if (abs(genpart.pdgId())==13) {
       if (abs(motherPdgId)==9900015 ) {
         isSelected = true;
         float vx1 = lastCopy.vx(); // mm
@@ -393,7 +398,7 @@ void SctParLooper::analyze(const edm::Event& iEvent, const edm::EventSetup& iSet
     sct_mu_chi2Ndof_Vtx.push_back(mu_Vtx.normalizedChi2());
     sct_mu_vtxIdx_Vtx.push_back(mu_Vtx.vtxIndx());
   }
-
+  /*
   ///////////////////////////////////////////////////
   ////////////// Scouting SVs ///////////////////////
   ///////////////////////////////////////////////////
@@ -426,15 +431,13 @@ void SctParLooper::analyze(const edm::Event& iEvent, const edm::EventSetup& iSet
     sct_lxy.push_back(sct_lxy_int);
     sct_l3d.push_back(sct_l3d_int);
   }
-  
+  */
 
 
   /////////////////////////
   ////// PAT muons ////////
   /////////////////////////
-  PAT_Muon_pt.clear(); PAT_Muon_phi.clear(); PAT_Muon_eta.clear(); PAT_lxy.clear(); PAT_vx.clear(); PAT_vy.clear(); 
-  PAT_invMass.clear(); nPAT_muons.clear(); PAT_pair_index.clear();
-  PAT_lxy.clear(); PAT_vx.clear(); PAT_vy.clear(); PAT_invMass.clear(); PAT_pair_index.clear();
+  PAT_Muon_pt.clear(); PAT_Muon_phi.clear(); PAT_Muon_eta.clear(); nPAT_muons.clear(); PAT_Muon_isGlobalMuon.clear(); PAT_Muon_isTrackerMuon.clear();
 
   unsigned int nPatMuons = PATMuon->size();
   nPAT_muons.push_back(nPatMuons);
@@ -444,7 +447,10 @@ void SctParLooper::analyze(const edm::Event& iEvent, const edm::EventSetup& iSet
     PAT_Muon_pt.push_back(Pat.pt());
     PAT_Muon_phi.push_back(Pat.phi());
     PAT_Muon_eta.push_back(Pat.eta());
+    PAT_Muon_isGlobalMuon.push_back(Pat.isGlobalMuon());
+    PAT_Muon_isTrackerMuon.push_back(Pat.isTrackerMuon());
 
+    /*
     int min_i = 99;
     int min_j = 99;
     for (unsigned int i = 0; i < nPatMuons; i++) {
@@ -500,12 +506,13 @@ void SctParLooper::analyze(const edm::Event& iEvent, const edm::EventSetup& iSet
         break;
       }
     }
+    */
   }
   tout->Fill();
 }
 
 void SctParLooper::beginJob() {
-  fout = new TFile("output_ctau-1-mA-2p00-mpi-10.root", "RECREATE");
+  fout = new TFile("output_ctau-100-mA-2p00-mpi-10.root", "RECREATE");
   tout = new TTree("tout","Run3ScoutingTree");
 
   for (size_t iL1 = 0; iL1 < l1Seeds_.size(); ++iL1) {
@@ -524,7 +531,7 @@ void SctParLooper::beginJob() {
   tout->Branch("sct_PV_x", &sct_PV_x);
   tout->Branch("sct_PV_y", &sct_PV_y);
   tout->Branch("sct_PV_z", &sct_PV_z);
-
+  /*
   //Scouting SV branches
   tout->Branch("nsct_SV", &nsct_SV);
   tout->Branch("sct_SV_x", &sct_x);
@@ -538,6 +545,7 @@ void SctParLooper::beginJob() {
   tout->Branch("sct_SV_chi2Ndof", &sct_SV_chi2Ndof);
   tout->Branch("sct_SV_lxy", &sct_lxy);
   tout->Branch("sct_SV_l3d", &sct_l3d);
+  */
   
   //Scouting Muon branches
   tout->Branch("nsct_muons_NoVtx", &nsct_muons_NoVtx);
@@ -560,12 +568,10 @@ void SctParLooper::beginJob() {
   tout->Branch("PAT_Muon_pt", &PAT_Muon_pt);
   tout->Branch("PAT_Muon_eta", &PAT_Muon_eta);
   tout->Branch("PAT_Muon_phi", &PAT_Muon_phi);
-  tout->Branch("PAT_lxy", &PAT_lxy);
-  tout->Branch("PAT_vx", &PAT_vx);
-  tout->Branch("PAT_vy", &PAT_vy);
-  tout->Branch("PAT_invMass", &PAT_invMass);
+  tout->Branch("PAT_Muon_isGlobal", &PAT_Muon_isGlobalMuon);
+  tout->Branch("PAT_Muon_isTracker", &PAT_Muon_isTrackerMuon);
   tout->Branch("nPAT_muons", &nPAT_muons);
-  tout->Branch("PAT_pair_index", &PAT_pair_index);
+  //tout->Branch("PAT_pair_index", &PAT_pair_index);
 
 
   //GEN branches
