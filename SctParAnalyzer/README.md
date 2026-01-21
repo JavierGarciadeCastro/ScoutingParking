@@ -21,5 +21,5 @@ cmsRun test/run_dark_shower.py
 ```
 4. This should output a root file called output.root, optionally you can plot certain variables written in this root file with:
 ```bash
-python3 make_plots.py
+python3 efficiency_plotter.py
 ```

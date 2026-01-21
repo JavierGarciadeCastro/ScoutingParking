@@ -72,12 +72,12 @@ class SctParLooper : public edm::one::EDAnalyzer<> {
     edm::EDGetTokenT<std::vector<Run3ScoutingVertex>> svTokenScouting_;
     edm::EDGetTokenT<std::vector<Run3ScoutingMuon>> muTokenScoutingNoVtx_;
     edm::EDGetTokenT<std::vector<Run3ScoutingMuon>> muTokenScoutingVtx_;
-    edm::ESGetToken<TransientTrackBuilder, TransientTrackRecord> theTransientTrackBuilderToken_;
+    //edm::ESGetToken<TransientTrackBuilder, TransientTrackRecord> theTransientTrackBuilderToken_;
     //PAT
     edm::EDGetTokenT<std::vector<pat::Muon>> PATMuonCollection_;
     edm::EDGetTokenT<std::vector<reco::Vertex>> PATVertexCollection_;
     edm::EDGetTokenT<std::vector<reco::Track>> muon_TrackCollection_;
-    edm::EDGetTokenT<reco::BeamSpot> beamSpotCollection_;
+    //edm::EDGetTokenT<reco::BeamSpot> beamSpotCollection_;
     edm::EDGetTokenT<std::vector<reco::Vertex>> primaryVertexCollection_;
     //GEN
     edm::EDGetTokenT<std::vector<reco::GenParticle>> genToken_;
@@ -89,15 +89,13 @@ class SctParLooper : public edm::one::EDAnalyzer<> {
     bool passL1, passHLT;
     bool selected_sv;
     float sct_PV_x, sct_PV_y, sct_PV_z;
-    Float_t BeamSpot_x0;
-    Float_t BeamSpot_y0;
-    Float_t BeamSpot_z0;
-    Float_t BeamSpot_BeamWidthX;
-    Float_t BeamSpot_BeamWidthY;
+    //Float_t BeamSpot_x0;
+    //Float_t BeamSpot_y0;
+    //Float_t BeamSpot_z0;
+    //Float_t BeamSpot_BeamWidthX;
+    //Float_t BeamSpot_BeamWidthY;
     //Scouting SV variables
     std::vector<unsigned int> sct_ndof, nsct_SV;
-    std::vector<float> sct_x, sct_y, sct_z;
-    std::vector<float> sct_xe, sct_ye, sct_ze;
     std::vector<float> sct_chi2, sct_prob, sct_SV_chi2Ndof;
     std::vector<float> sct_lxy, sct_l3d; 
     
@@ -137,11 +135,11 @@ SctParLooper::SctParLooper(const edm::ParameterSet& iConfig) :
   svTokenScouting_{consumes<std::vector<Run3ScoutingVertex>>(iConfig.getParameter<edm::InputTag>("hltScoutingMuonPacker_displacedVtx"))},
   muTokenScoutingNoVtx_{consumes<std::vector<Run3ScoutingMuon>>(iConfig.getParameter<edm::InputTag>("ScoutingmuonsNoVtx"))},
   muTokenScoutingVtx_{consumes<std::vector<Run3ScoutingMuon>>(iConfig.getParameter<edm::InputTag>("ScoutingmuonsVtx"))},
-  theTransientTrackBuilderToken_{esConsumes(edm::ESInputTag("", "TransientTrackBuilder"))},
+  //theTransientTrackBuilderToken_{esConsumes(edm::ESInputTag("", "TransientTrackBuilder"))},
   PATMuonCollection_{consumes<std::vector<pat::Muon>>(iConfig.getParameter<edm::InputTag>("PATMuonCollection"))},
   PATVertexCollection_{consumes<std::vector<reco::Vertex>>(iConfig.getParameter<edm::InputTag>("PATVertexCollection"))},
   muon_TrackCollection_{consumes<std::vector<reco::Track>>(iConfig.getParameter<edm::InputTag>("muon_TrackCollection"))},
-  beamSpotCollection_{consumes<reco::BeamSpot>(edm::InputTag("offlineBeamSpot"))},
+  //beamSpotCollection_{consumes<reco::BeamSpot>(edm::InputTag("offlineBeamSpot"))},
   primaryVertexCollection_{consumes<std::vector<reco::Vertex>>(iConfig.getParameter<edm::InputTag>("primaryVertexCollection"))},
   genToken_{consumes<std::vector<reco::GenParticle>>(iConfig.getParameter<edm::InputTag>("genParticlesInputTag"))}
 
@@ -166,14 +164,14 @@ void SctParLooper::analyze(const edm::Event& iEvent, const edm::EventSetup& iSet
   evtn = iEvent.id().event();
   passL1 = false;
   passHLT = false;
-  const auto& theTransientTrackBuilder = iSetup.getData(theTransientTrackBuilderToken_);
+  //const auto& theTransientTrackBuilder = iSetup.getData(theTransientTrackBuilderToken_);
   edm::Handle<std::vector<Run3ScoutingVertex>> ScoutingprimaryVertices;
   edm::Handle<std::vector<Run3ScoutingVertex>> ScoutingdisplacedVertices;
   edm::Handle<std::vector<Run3ScoutingMuon>> ScoutingmuonsNoVtx;
   edm::Handle<std::vector<Run3ScoutingMuon>> ScoutingmuonsVtx;
   edm::Handle<std::vector<pat::Muon>> PATMuon;
   edm::Handle<std::vector<reco::Vertex>> PATVertex;
-  edm::Handle<reco::BeamSpot> beamSpot;
+  //edm::Handle<reco::BeamSpot> beamSpot;
   edm::Handle<std::vector<reco::Vertex>> primaryvertices;
   edm::Handle<std::vector<reco::Track>> muon_Track;
   edm::Handle<std::vector<reco::GenParticle>> GenParts;
@@ -185,19 +183,19 @@ void SctParLooper::analyze(const edm::Event& iEvent, const edm::EventSetup& iSet
   iEvent.getByToken(PATMuonCollection_, PATMuon);
   iEvent.getByToken(PATVertexCollection_, PATVertex);
   iEvent.getByToken(muon_TrackCollection_, muon_Track);
-  iEvent.getByToken(beamSpotCollection_, beamSpot);
+  //iEvent.getByToken(beamSpotCollection_, beamSpot);
   iEvent.getByToken(primaryVertexCollection_, primaryvertices);
   iEvent.getByToken(genToken_, GenParts);
   
 
-  reco::BeamSpot beamSpotObject = *beamSpot;
-  BeamSpot_x0 = beamSpotObject.x0();
-  BeamSpot_y0 = beamSpotObject.y0();
-  BeamSpot_z0 = beamSpotObject.z0();
-  BeamSpot_BeamWidthX = beamSpotObject.BeamWidthX();
-  BeamSpot_BeamWidthY = beamSpotObject.BeamWidthY();
-  GlobalPoint _BSpoint(beamSpotObject.x0(), beamSpotObject.y0(), beamSpotObject.z0());
-  GlobalPoint _0point(0.0, 0.0, 0.0);
+  //reco::BeamSpot beamSpotObject = *beamSpot;
+  //BeamSpot_x0 = beamSpotObject.x0();
+  //BeamSpot_y0 = beamSpotObject.y0();
+  //BeamSpot_z0 = beamSpotObject.z0();
+  //BeamSpot_BeamWidthX = beamSpotObject.BeamWidthX();
+  //BeamSpot_BeamWidthY = beamSpotObject.BeamWidthY();
+  //GlobalPoint _BSpoint(beamSpotObject.x0(), beamSpotObject.y0(), beamSpotObject.z0());
+  //GlobalPoint _0point(0.0, 0.0, 0.0);
 
 
   //////////////////////////
@@ -283,7 +281,7 @@ void SctParLooper::analyze(const edm::Event& iEvent, const edm::EventSetup& iSet
   /////////////////////////
   //Triggers:
   /////////////////////////
-  const reco::Vertex &thePrimaryVertex = (*primaryvertices)[0];
+  //const reco::Vertex &thePrimaryVertex = (*primaryvertices)[0];
   if (!ScoutingprimaryVertices.isValid()) {
     std::cout << "Primary vertex not valid" << std::endl;	  
     return;
@@ -316,9 +314,6 @@ void SctParLooper::analyze(const edm::Event& iEvent, const edm::EventSetup& iSet
       passL1 = true;
     }
   }
-  //if (!passL1) {
-  //  return;
-  //}
   
 
   if (triggerCache_.setEvent(iEvent, iSetup)) {
@@ -335,18 +330,11 @@ void SctParLooper::analyze(const edm::Event& iEvent, const edm::EventSetup& iSet
         passHLT = true;
     }
   }
-  //if (!passHLT) {
-  //  return;
-  //}
 
-  
 
   /////////////////////////
   //Scouting muons:
   /////////////////////////
-  //bool relaxedSVSel = false;
-  //float sfSVsel = (relaxedSVSel) ? 5.0 : 1.0;
-  //float maxXerr=0.05*sfSVsel, maxYerr=0.05*sfSVsel, maxZerr=0.10*sfSVsel, maxChi2=3.0*sfSVsel;
   
   sct_PV_x = 0;
   sct_PV_y = 0;
@@ -398,13 +386,13 @@ void SctParLooper::analyze(const edm::Event& iEvent, const edm::EventSetup& iSet
     sct_mu_chi2Ndof_Vtx.push_back(mu_Vtx.normalizedChi2());
     sct_mu_vtxIdx_Vtx.push_back(mu_Vtx.vtxIndx());
   }
-  /*
+
   ///////////////////////////////////////////////////
   ////////////// Scouting SVs ///////////////////////
   ///////////////////////////////////////////////////
 
-  sct_ndof.clear(); sct_x.clear(); sct_y.clear(); sct_z.clear(); sct_xe.clear(); sct_ye.clear(); sct_ze.clear(); 
-  sct_chi2.clear(); sct_prob.clear(); sct_SV_chi2Ndof.clear(); sct_lxy.clear(); sct_l3d.clear();
+  sct_ndof.clear(); sct_chi2.clear(); sct_prob.clear(); nsct_SV.clear();
+  sct_SV_chi2Ndof.clear(); sct_lxy.clear(); sct_l3d.clear();
 
   const auto& sct_svCollection = *ScoutingdisplacedVertices;
   unsigned int nSVs = sct_svCollection.size();
@@ -412,14 +400,7 @@ void SctParLooper::analyze(const edm::Event& iEvent, const edm::EventSetup& iSet
 
   for (unsigned int iSV = 0; iSV < nSVs; ++iSV) {
     const auto& sv = (*ScoutingdisplacedVertices)[iSV];
-    //sct_invMass.push_back((sct_mu1 + sct_mu2).mass());
     sct_ndof.push_back(sv.ndof());
-    sct_x.push_back(sv.x());
-    sct_y.push_back(sv.y());
-    sct_z.push_back(sv.z());
-    sct_xe.push_back(sv.xError());
-    sct_ye.push_back(sv.yError());
-    sct_ze.push_back(sv.zError());
     sct_chi2.push_back(sv.chi2());
     sct_prob.push_back(TMath::Prob(sv.chi2(), sv.ndof()));
     sct_SV_chi2Ndof.push_back(sv.chi2()/sv.ndof());
@@ -431,17 +412,15 @@ void SctParLooper::analyze(const edm::Event& iEvent, const edm::EventSetup& iSet
     sct_lxy.push_back(sct_lxy_int);
     sct_l3d.push_back(sct_l3d_int);
   }
-  */
-
 
   /////////////////////////
   ////// PAT muons ////////
   /////////////////////////
+
   PAT_Muon_pt.clear(); PAT_Muon_phi.clear(); PAT_Muon_eta.clear(); nPAT_muons.clear(); PAT_Muon_isGlobalMuon.clear(); PAT_Muon_isTrackerMuon.clear();
 
   unsigned int nPatMuons = PATMuon->size();
   nPAT_muons.push_back(nPatMuons);
-  float minChi2 = 10000;
   for (unsigned int iPAT = 0; iPAT < nPatMuons; ++iPAT) {
     const pat::Muon& Pat = (*PATMuon)[iPAT];
     PAT_Muon_pt.push_back(Pat.pt());
@@ -449,70 +428,12 @@ void SctParLooper::analyze(const edm::Event& iEvent, const edm::EventSetup& iSet
     PAT_Muon_eta.push_back(Pat.eta());
     PAT_Muon_isGlobalMuon.push_back(Pat.isGlobalMuon());
     PAT_Muon_isTrackerMuon.push_back(Pat.isTrackerMuon());
-
-    /*
-    int min_i = 99;
-    int min_j = 99;
-    for (unsigned int i = 0; i < nPatMuons; i++) {
-      for (unsigned int j = i+1; j < nPatMuons; j++) {
-        if (i == j) continue;
-        const pat::Muon& mu_i = (*PATMuon)[i];
-        const pat::Muon& mu_j = (*PATMuon)[j];
-        reco::TrackRef tr_i;
-        reco::TrackRef tr_j;
-        if (mu_i.isGlobalMuon() && mu_j.isGlobalMuon()){
-          tr_i = mu_i.globalTrack();
-          tr_j = mu_j.globalTrack();
-        }
-        else if (mu_i.isTrackerMuon() && mu_j.isTrackerMuon()){
-          tr_i = mu_i.innerTrack();
-          tr_j = mu_j.innerTrack();
-        }
-        else continue;
-
-        trackPair testcandidate(thePrimaryVertex, beamSpotObject, theTransientTrackBuilder, tr_i, tr_j, false);
-        if (!testcandidate.hasValidVertex) continue ;
-        if (testcandidate.normalizedChi2 < minChi2) {
-          minChi2 = testcandidate.normalizedChi2;
-          min_i = i;
-          min_j = j;
-        }
-      }
-
-      if (min_i != 99 && min_j != 99) {
-        const pat::Muon& mu_1 = (*PATMuon)[min_i];
-        const pat::Muon& mu_2 = (*PATMuon)[min_j];
-        reco::TrackRef tr_1;
-        reco::TrackRef tr_2;
-        if (mu_1.isGlobalMuon() && mu_2.isGlobalMuon()){
-          tr_1 = mu_1.globalTrack();
-          tr_2 = mu_2.globalTrack();
-        }
-        else if (mu_1.isTrackerMuon() && mu_2.isTrackerMuon()){
-          tr_1 = mu_1.innerTrack();
-          tr_2 = mu_2.innerTrack();
-        }
-        trackPair muonPair(thePrimaryVertex, beamSpotObject, theTransientTrackBuilder, tr_1, tr_2, false);
-        float vx = muonPair.vx;
-        float vy = muonPair.vy;
-        float lxy = std::sqrt(vx * vx + vy * vy);
-        float invMass_pat = muonPair.mass;
-        PAT_vx.push_back(vx);
-        PAT_vy.push_back(vy);
-        PAT_lxy.push_back(lxy);
-        PAT_invMass.push_back(invMass_pat);
-        PAT_pair_index.push_back(min_i);
-        PAT_pair_index.push_back(min_j);
-        break;
-      }
-    }
-    */
   }
   tout->Fill();
 }
 
 void SctParLooper::beginJob() {
-  fout = new TFile("output_ctau-100-mA-2p00-mpi-10.root", "RECREATE");
+  fout = new TFile("output_ctau-1000-mA-1p33-mpi-4.root", "RECREATE");
   tout = new TTree("tout","Run3ScoutingTree");
 
   for (size_t iL1 = 0; iL1 < l1Seeds_.size(); ++iL1) {
@@ -531,21 +452,6 @@ void SctParLooper::beginJob() {
   tout->Branch("sct_PV_x", &sct_PV_x);
   tout->Branch("sct_PV_y", &sct_PV_y);
   tout->Branch("sct_PV_z", &sct_PV_z);
-  /*
-  //Scouting SV branches
-  tout->Branch("nsct_SV", &nsct_SV);
-  tout->Branch("sct_SV_x", &sct_x);
-  tout->Branch("sct_SV_y", &sct_y);
-  tout->Branch("sct_SV_z", &sct_z);
-  tout->Branch("sct_SV_xe", &sct_xe);
-  tout->Branch("sct_SV_ye", &sct_ye);
-  tout->Branch("sct_SV_ze", &sct_ze);
-  tout->Branch("sct_SV_chi2", &sct_chi2);
-  tout->Branch("sct_SV_prob", &sct_prob);
-  tout->Branch("sct_SV_chi2Ndof", &sct_SV_chi2Ndof);
-  tout->Branch("sct_SV_lxy", &sct_lxy);
-  tout->Branch("sct_SV_l3d", &sct_l3d);
-  */
   
   //Scouting Muon branches
   tout->Branch("nsct_muons_NoVtx", &nsct_muons_NoVtx);
@@ -564,6 +470,14 @@ void SctParLooper::beginJob() {
   tout->Branch("sct_Muon_isTracker_Vtx", &sct_isTracker_Vtx);
   tout->Branch("sct_Muon_vtxIdx_Vtx", &sct_mu_vtxIdx_Vtx);
 
+  //Scouting SV branches
+  tout->Branch("nsct_SV", &nsct_SV);
+  tout->Branch("sct_SV_chi2", &sct_chi2);
+  tout->Branch("sct_SV_prob", &sct_prob);
+  tout->Branch("sct_SV_chi2Ndof", &sct_SV_chi2Ndof);
+  tout->Branch("sct_SV_lxy", &sct_lxy);
+  tout->Branch("sct_SV_l3d", &sct_l3d);
+
   //PAT Muon branchesPAT_pair_index
   tout->Branch("PAT_Muon_pt", &PAT_Muon_pt);
   tout->Branch("PAT_Muon_eta", &PAT_Muon_eta);
@@ -571,8 +485,6 @@ void SctParLooper::beginJob() {
   tout->Branch("PAT_Muon_isGlobal", &PAT_Muon_isGlobalMuon);
   tout->Branch("PAT_Muon_isTracker", &PAT_Muon_isTrackerMuon);
   tout->Branch("nPAT_muons", &nPAT_muons);
-  //tout->Branch("PAT_pair_index", &PAT_pair_index);
-
 
   //GEN branches
   tout->Branch("Gen_pt", &gen_pt);
@@ -603,6 +515,3 @@ void SctParLooper::endJob() {
   fout->Close();
 }
 DEFINE_FWK_MODULE(SctParLooper);
-
-
-
