@@ -433,7 +433,7 @@ void SctParLooper::analyze(const edm::Event& iEvent, const edm::EventSetup& iSet
 }
 
 void SctParLooper::beginJob() {
-  fout = new TFile("output_ctau-1000-mA-1p33-mpi-4.root", "RECREATE");
+  fout = new TFile("output_ctau_1_mA_0p40_mpi_4.root", "RECREATE");
   tout = new TTree("tout","Run3ScoutingTree");
 
   for (size_t iL1 = 0; iL1 < l1Seeds_.size(); ++iL1) {
